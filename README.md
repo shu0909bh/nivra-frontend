@@ -4,16 +4,16 @@ A responsive React dashboard for NSE stocks. Explore interactive candlestick cha
 
 ## Run with Django and PostgreSQL
 
-The [Nivra backend](https://github.com/shu0909bh/stock-backend) includes the launcher for both repositories. Use Python 3.12 and Node.js 24 in a new Windows PowerShell folder.
+The [Nivra backend](https://github.com/shu0909bh/nivra-backend) includes the launcher for both repositories. Use Python 3.12 and Node.js 24 in a new Windows PowerShell folder.
 
 ```powershell
-git clone https://github.com/shu0909bh/stock-backend.git nivra-backend
-git clone https://github.com/shu0909bh/stock-frontend.git nivra-frontend
+git clone https://github.com/shu0909bh/nivra-backend.git nivra-backend
+git clone https://github.com/shu0909bh/nivra-frontend.git nivra-frontend
 cd nivra-backend
 py -3.12 start.py
 ```
 
-Open [Nivra on port 5181](http://127.0.0.1:5181/). React proxies API requests to Django on port 8011. See [the setup guide](https://github.com/shu0909bh/stock-backend/blob/main/START-HERE.md) for private Upstox access and PostgreSQL details.
+Open [Nivra on port 5181](http://127.0.0.1:5181/). React proxies API requests to Django on port 8011. See [the setup guide](https://github.com/shu0909bh/nivra-backend/blob/main/START-HERE.md) for private Upstox access and PostgreSQL details.
 
 ## Frontend development
 
