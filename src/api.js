@@ -1,4 +1,6 @@
-const configured = import.meta.env.VITE_API_URL?.trim() || '/api'
+const configured = import.meta.env.PROD
+  ? 'https://stock-backend-3-zlrc.onrender.com/api'
+  : import.meta.env.VITE_API_URL?.trim() || '/api'
 export const base = configured.replace(/\/+$/, '').replace(/\/api$/, '') + '/api'
 if (import.meta.env.PROD && !base.startsWith('https://') && base !== '/api') {
   throw new Error('Set VITE_API_URL to your HTTPS backend.')
@@ -16,6 +18,8 @@ async function refresh(old) {
 }
 export async function request(path, { body, method, auth, signal } = {}, retry = true) {
   const current = session
+  auth ??=
+    Boolean(current) && !path.startsWith('/auth/') && !path.startsWith('/token/') && path !== '/health/'
   const headers = { Accept: 'application/json' }
   if (body) headers['Content-Type'] = 'application/json'
   if (auth && current) headers.Authorization = 'Bearer ' + current.access
@@ -25,7 +29,7 @@ export async function request(path, { body, method, auth, signal } = {}, retry =
       method: method || (body ? 'POST' : 'GET'),
       headers,
       body: JSON.stringify(body),
-      signal: signal || AbortSignal.timeout(45000),
+      signal: signal || AbortSignal.timeout(105000),
     })
   } catch (err) {
     if (err.name === 'AbortError') throw err
@@ -44,6 +48,7 @@ export async function request(path, { body, method, auth, signal } = {}, retry =
     }
     return request(path, { body, method, auth, signal }, false)
   }
+  if (res.ok && path.startsWith('/stocks/csv/')) return res.blob()
   const data = await res.json().catch(() => null)
   if (!res.ok || !data) {
     const first = data && Object.values(data)[0]

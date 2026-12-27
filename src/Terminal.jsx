@@ -13,13 +13,27 @@ import {
   Trash2,
   GitCompareArrows,
 } from 'lucide-react'
-import { dateLabel, money, percent, request, symbolURL, base, volumeLabel } from './api'
+import { dateLabel, money, percent, request, symbolURL, volumeLabel } from './api'
 import { StarButton, Waiting, Move, Status } from './shared'
 import { PriceChart } from './PriceChart'
 import { Forecast } from './Forecast'
 import { Modal } from './Controls'
 
 function ChartPanel({ item, quote }) {
+  const [exportError, reportExportError] = useState('')
+  async function exportHistory() {
+    reportExportError('')
+    try {
+      const blob = await request('/stocks/csv/' + symbolURL(item.symbol) + '/')
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(blob)
+      link.download = item.symbol + '-daily.csv'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    } catch (e) {
+      reportExportError(e.message)
+    }
+  }
   const [period, range] = useState(63)
   const [minutes, interval] = useState(5)
   const [candle, style] = useState(true)
@@ -227,9 +241,10 @@ function ChartPanel({ item, quote }) {
               : 'Intraday · IST'
             : item.history_source + ' · Daily candles through ' + dateLabel(bars.at(-1).day)}
         </small>
-        <a className="link" href={base + '/stocks/csv/' + symbolURL(item.symbol) + '/'} download>
+        <button className="link" onClick={exportHistory}>
           <Download size={14} /> Daily CSV
-        </a>
+        </button>
+        {exportError && <small role="alert">{exportError}</small>}
       </div>
     </section>
   )

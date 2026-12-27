@@ -92,10 +92,10 @@ function FeedCheck() {
   )
 }
 
-export default function App() {
+export default function App({ owner = null, onExit }) {
   const [[page, symbol], navigate] = useState(route)
   const [modal, show] = useState('')
-  const [user, signIn] = useState(null)
+  const [user, signIn] = useState(owner)
   const [guest, setGuest] = useState(loadList)
   const [busy, working] = useState(false)
   const [notice, tell] = useState('')
@@ -341,6 +341,7 @@ export default function App() {
           }}
           logOut={() => {
             closeSession()
+            onExit?.()
             signIn(null)
             jump(0)
           }}
@@ -375,10 +376,16 @@ export default function App() {
               </p>
               {health.market_enabled && (
                 <>
-                  <p>
-                    Set or replace your token with <code>py -3.12 start.py --upstox</code> in the project
-                    folder. The hidden prompt saves it to your private backend file.
-                  </p>
+                  {health.private ? (
+                    <p>
+                      Add or replace <code>UPSTOX_ACCESS_TOKEN</code> in your private Render environment and
+                      deploy the change to start quote polling.
+                    </p>
+                  ) : (
+                    <p>
+                      Run <code>py -3.12 start.py --upstox</code> to change your local token.
+                    </p>
+                  )}
                   <FeedCheck />
                 </>
               )}

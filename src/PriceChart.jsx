@@ -52,7 +52,7 @@ export function PriceChart({ bars, intra, period, candles, averages, full, level
       .join(' ')
   const points = path(data.map((b) => b.close))
   const gap = Math.max(0.6, ((right - left) / count) * 0.66)
-  const maxVolume = Math.max(...data.map((b) => b.volume), 1)
+  const maxVolume = Math.max(...data.map((b) => b.volume ?? 0), 1)
   const index = Math.min(last, cursor?.i ?? last),
     current = data[index]
   const v = cursor?.v ?? current.close
@@ -125,7 +125,7 @@ export function PriceChart({ bars, intra, period, candles, averages, full, level
           })}
           {data.map((b, i) => {
             const colour = b.close >= b.open ? 'var(--up)' : 'var(--down)'
-            const vol = (40 * b.volume) / maxVolume
+            const vol = (40 * (b.volume ?? 0)) / maxVolume
             return (
               <g key={b.day} fill={colour}>
                 {candles && (

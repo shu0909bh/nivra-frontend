@@ -56,11 +56,11 @@ const faqs = [
   ],
 ]
 
-export function Home({ stocks, market, pick, go, search, guide }) {
+export function Home({ stocks, market, pick, go, search, guide, visitor = false, children }) {
   const stage = useRef(null)
   const [paused, pause] = useState(() => localStorage.getItem('nivra-pause') === 'yes')
-  const rows = stocks.slice(0, 5)
-  const q = rows.map(symbol => market.quotes[symbol]).find(Boolean)
+  const rows = visitor ? [] : stocks.slice(0, 5)
+  const q = rows.map((symbol) => market.quotes[symbol]).find(Boolean)
   useEffect(() => {
     const root = stage.current
     const media = window.matchMedia('(prefers-reduced-motion: no-preference) and (pointer:fine)')
@@ -108,17 +108,24 @@ export function Home({ stocks, market, pick, go, search, guide }) {
               <em>in sharper focus.</em>
             </h1>
             <p>
-              Read the charts, compare companies and test machine learning forecasts against real market
-              history.
+              {visitor
+                ? 'Turn your stock history into interactive charts, machine learning forecasts and strategy backtests.'
+                : 'Read the charts, compare companies and test machine learning forecasts against real market history.'}
             </p>
             <div className="actions">
               <button className="primary" onClick={() => go('terminal')}>
-                Open terminal <ArrowUpRight size={19} />
+                {visitor ? 'Analyse CSV' : 'Open terminal'} <ArrowUpRight size={19} />
               </button>
-              <button className="glass-button" onClick={search}>
-                <Search size={18} />
-                Find a stock <kbd>Ctrl K</kbd>
-              </button>
+              {visitor ? (
+                <button className="glass-button" onClick={guide}>
+                  <ChartSpline size={18} /> How it works
+                </button>
+              ) : (
+                <button className="glass-button" onClick={search}>
+                  <Search size={18} />
+                  Find a stock <kbd>Ctrl K</kbd>
+                </button>
+              )}
             </div>
           </div>
           <div className="hero-foot">
@@ -126,12 +133,10 @@ export function Home({ stocks, market, pick, go, search, guide }) {
               href="#pulse"
               onClick={(e) => {
                 e.preventDefault()
-                document
-                  .getElementById('pulse')
-                  .scrollIntoView({
-                    behavior:
-                      paused || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth',
-                  })
+                document.getElementById('pulse').scrollIntoView({
+                  behavior:
+                    paused || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth',
+                })
               }}
             >
               <ArrowDown size={16} /> Scroll to explore
@@ -150,64 +155,68 @@ export function Home({ stocks, market, pick, go, search, guide }) {
           </div>
         </div>
       </section>
-      <section className="pulse" id="pulse">
-        <div className="wrap">
-          <div className="row pulse-heading">
-            <div className="inline">
-              <h2>Market pulse</h2>
-              {q && (
-                <span className={'feed ' + q.state}>
-                  <i />
-                  {q.state === 'close'
-                    ? 'Daily close'
-                    : q.state === 'live'
-                      ? 'Live quotes'
-                      : q.state === 'cached'
-                        ? 'Cached prices'
-                        : 'Delayed'}{' '}
-                  · {dateLabel(q.as_of, false)}
-                </span>
-              )}
-            </div>
-            <button className="link" onClick={() => go('markets')}>
-              View markets <ArrowRight size={16} />
-            </button>
-          </div>
-          <div className="quotes">
-            {rows.map((symbol) => {
-              const quote = market.quotes[symbol],
-                data = market.items[symbol]
-              return (
-                <button key={symbol} className="stock-tile" onClick={() => pick(symbol)}>
-                  <span className="row">
-                    <b>{symbol}</b>
-                    <ArrowUpRight size={15} />
+      {visitor ? (
+        children
+      ) : (
+        <section className="pulse" id="pulse">
+          <div className="wrap">
+            <div className="row pulse-heading">
+              <div className="inline">
+                <h2>Market pulse</h2>
+                {q && (
+                  <span className={'feed ' + q.state}>
+                    <i />
+                    {q.state === 'close'
+                      ? 'Daily close'
+                      : q.state === 'live'
+                        ? 'Live quotes'
+                        : q.state === 'cached'
+                          ? 'Cached prices'
+                          : 'Delayed'}{' '}
+                    · {dateLabel(q.as_of, false)}
                   </span>
-                  {market.errors[symbol] ? (
-                    <small>Price unavailable</small>
-                  ) : quote && data ? (
-                    <span className="row price-row">
-                      <span>
-                        <strong>{money(quote.price)}</strong>
-                        <Move value={quote.change_percent} />
-                      </span>
-                      <Spark bars={data.bars} />
+                )}
+              </div>
+              <button className="link" onClick={() => go('markets')}>
+                View markets <ArrowRight size={16} />
+              </button>
+            </div>
+            <div className="quotes">
+              {rows.map((symbol) => {
+                const quote = market.quotes[symbol],
+                  data = market.items[symbol]
+                return (
+                  <button key={symbol} className="stock-tile" onClick={() => pick(symbol)}>
+                    <span className="row">
+                      <b>{symbol}</b>
+                      <ArrowUpRight size={15} />
                     </span>
-                  ) : (
-                    <span className="skeleton" />
-                  )}
-                  {quote && q && (quote.as_of !== q.as_of || quote.state !== q.state) && (
-                    <small>
-                      {quote.state} · {dateLabel(quote.as_of, false)}
-                    </small>
-                  )}
-                </button>
-              )
-            })}
+                    {market.errors[symbol] ? (
+                      <small>Price unavailable</small>
+                    ) : quote && data ? (
+                      <span className="row price-row">
+                        <span>
+                          <strong>{money(quote.price)}</strong>
+                          <Move value={quote.change_percent} />
+                        </span>
+                        <Spark bars={data.bars} />
+                      </span>
+                    ) : (
+                      <span className="skeleton" />
+                    )}
+                    {quote && q && (quote.as_of !== q.as_of || quote.state !== q.state) && (
+                      <small>
+                        {quote.state} · {dateLabel(quote.as_of, false)}
+                      </small>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
           </div>
-        </div>
-      </section>
-      <section className="wrap explore">
+        </section>
+      )}
+      <section className="wrap explore" id="research-tools">
         <div className="eyebrow">
           <Compass size={17} /> RESEARCH TOOLS
         </div>
@@ -215,7 +224,29 @@ export function Home({ stocks, market, pick, go, search, guide }) {
           From a question to <em>a test.</em>
         </h2>
         <div className="tool-row">
-          {tools.map(([Icon, title, copy, target], i) => (
+          {(visitor
+            ? [
+                [
+                  ChartCandlestick,
+                  'Read the chart',
+                  'Import daily prices in rupees. Inspect each close or add OHLC columns for candlesticks.',
+                  'terminal',
+                ],
+                [
+                  ChartSpline,
+                  'Evaluate a forecast',
+                  'Estimate the next 1, 5 or 20 sessions. Compare the error with an unchanged closing price.',
+                  'guide',
+                ],
+                [
+                  FlaskConical,
+                  'Test a strategy',
+                  'Set moving averages and fees. Compare a strategy with buying and holding the same shares.',
+                  'backtest',
+                ],
+              ]
+            : tools
+          ).map(([Icon, title, copy, target], i) => (
             <button key={title} onClick={() => go(target)} className="tool">
               <span className="row">
                 {createElement(Icon, { size: 26, strokeWidth: 1.5 })}
@@ -228,7 +259,7 @@ export function Home({ stocks, market, pick, go, search, guide }) {
           ))}
         </div>
       </section>
-      <section className="wrap faq">
+      <section className="wrap faq" id="about-model">
         <div>
           <div className="eyebrow">
             <Activity size={16} /> METHODOLOGY
@@ -243,7 +274,21 @@ export function Home({ stocks, market, pick, go, search, guide }) {
           </button>
         </div>
         <div>
-          {faqs.map(([q, a]) => (
+          {(visitor
+            ? [
+                [
+                  'Which columns do I need?',
+                  'Use Date and Close for one stock in INR. For candlesticks include Open, High and Low. A strategy test also requires Open. Use one completed session per row.',
+                ],
+                faqs[1],
+                faqs[2],
+                [
+                  'Where does my file go?',
+                  'Analysis runs in this browser. The CSV and the results stay in this tab until you clear the file, refresh or leave.',
+                ],
+              ]
+            : faqs
+          ).map(([q, a]) => (
             <details key={q}>
               <summary>
                 {q}

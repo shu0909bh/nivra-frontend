@@ -1,0 +1,238 @@
+.csv-work {
+  padding: clamp(30px, 4vw, 62px) 0;
+  scroll-margin-top: 10px;
+}
+.csv-intro {
+  margin-bottom: 23px;
+}
+.csv-intro small {
+  font-size: 13px;
+}
+.csv-drop {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 32px;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at top left, #30231850, transparent 67%), var(--panel);
+  border: 1px dashed #6a5c49;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.csv-emblem {
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  min-width: 65px;
+  height: 65px;
+  border-radius: 18px;
+  background: #f5bf6812;
+  border: 1px solid #f5bf6826;
+}
+.csv-drop.drag-over,
+.csv-drop:hover {
+  border-color: var(--gold);
+  background-color: #211c16;
+}
+.csv-work .csv-drop h2,
+.csv-head h2 {
+  font:
+    560 clamp(20px, 2vw, 29px)/1.3 DM,
+    sans-serif;
+  letter-spacing: -0.035em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.csv-hint p,
+.csv-test p,
+.csv-model p {
+  color: #c2c2c8;
+  font-size: 15px;
+  margin: 6px 0 0;
+  line-height: 1.6;
+}
+.csv-drop .primary {
+  margin-left: auto;
+  border-radius: 28px;
+  min-height: 48px;
+}
+.csv-notes {
+  margin: 16px 2px 0;
+  flex-wrap: wrap;
+}
+.csv-notes small,
+.csv-notes a {
+  font-size: 13px;
+}
+.csv-actions,
+.csv-head {
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+.csv-head strong {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+}
+.csv-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(310px, 1fr);
+  gap: 20px;
+}
+.csv-model {
+  background: linear-gradient(135deg, #26211b, var(--panel) 70%);
+}
+.csv-work h3 {
+  font-size: 20px;
+  margin: 0 0 20px;
+  letter-spacing: -0.03em;
+}
+.csv-work .tabs {
+  margin: 0 0 20px;
+  display: inline-flex;
+}
+.csv-work .tabs button {
+  font-size: 13px;
+}
+.csv-work .csv-model .tabs {
+  display: flex;
+}
+.csv-model .tabs button {
+  flex: 1;
+}
+.csv-model .link {
+  margin: 18px 0 0;
+}
+.csv-model small {
+  display: block;
+  margin: 12px 0 6px;
+  line-height: 1.6;
+}
+.csv-value {
+  font-weight: 560;
+  font-size: clamp(26px, 3vw, 41px);
+  color: var(--gold);
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+.csv-model .ret {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.csv-chart .icon {
+  margin-bottom: 20px;
+}
+.csv-chart .study {
+  margin: 26px 0;
+}
+.csv-chart .price-chart {
+  height: 325px;
+}
+.csv-test {
+  margin-top: 20px;
+  scroll-margin-top: 28px;
+}
+.csv-test form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 14px;
+  margin: 20px 0;
+}
+.csv-test label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.csv-test input {
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+}
+.csv-summary {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--edge);
+  padding: 20px 0 0;
+  color: var(--muted);
+}
+.csv-summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.csv-work p.negative {
+  color: var(--down);
+  margin-top: 20px;
+}
+.csv-model .tabs button {
+  white-space: nowrap;
+}
+@media (max-width: 1010px) {
+  .csv-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .csv-drop {
+    padding: 25px 18px;
+    gap: 14px;
+  }
+  .csv-test form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .csv-emblem {
+    display: none;
+  }
+  .csv-intro,
+  .csv-drop {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .csv-drop .primary {
+    width: 100%;
+    margin: 12px 0 0;
+  }
+  .csv-drop small {
+    display: block;
+    margin-top: 10px;
+  }
+  .csv-notes {
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .csv-hint p {
+    font-size: 14px;
+  }
+  .csv-work .tabs button {
+    padding-inline: 10px;
+  }
+  .csv-summary {
+    gap: 15px;
+  }
+  .csv-test form .primary {
+    grid-column: 1/-1;
+  }
+  .csv-chart .price-chart {
+    height: 245px;
+  }
+  .csv-work .tabs {
+    max-width: 100%;
+  }
+  .csv-model .tabs button {
+    padding-inline: 4px;
+  }
+  .csv-work .csv-chart .tabs button {
+    padding: 4px 8px;
+    min-width: unset;
+  }
+  .csv-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .csv-work .study .legend {
+    flex-wrap: wrap;
+  }
+}

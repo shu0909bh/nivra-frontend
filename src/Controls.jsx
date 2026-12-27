@@ -145,7 +145,16 @@ export function Modal({ title, children, close }) {
   )
 }
 
-export function Account({ user, signIn, logOut, close }) {
+export function Account({
+  user,
+  signIn,
+  logOut,
+  close,
+  hosted = false,
+  setup = false,
+  checking = false,
+  offline = false,
+}) {
   const [register, toggle] = useState(false)
   const [busy, loading] = useState(false)
   const [error, fail] = useState('')
@@ -185,9 +194,35 @@ export function Account({ user, signIn, logOut, close }) {
       </Modal>
     )
   return (
-    <Modal title={register ? 'Create your account' : 'Sign in'} close={close}>
-      <p>Save a personal watchlist across devices. Closing or reloading this page signs you out.</p>
+    <Modal
+      title={
+        hosted
+          ? register
+            ? 'Set up owner access'
+            : 'Owner sign in'
+          : register
+            ? 'Create your account'
+            : 'Sign in'
+      }
+      close={close}
+    >
+      <p>
+        {hosted
+          ? register
+            ? 'Use the one-time NIVRA_SETUP_CODE from your private Render environment. Create a password of at least 12 characters.'
+            : 'Private access to your market dashboard. Anyone can analyse a CSV without signing in.'
+          : 'Save a personal watchlist across devices.'}{' '}
+        Reloading signs you out.
+      </p>
+      {checking && <small role="status">Connecting to the private server…</small>}
+      {offline && <p role="alert">Server unavailable. Reopen this window to retry.</p>}
       <form onSubmit={submit}>
+        {hosted && register && (
+          <label>
+            Owner setup code
+            <input name="setup_code" type="password" autoComplete="off" required />
+          </label>
+        )}
         <label>
           Username
           <input autoComplete="username" name="username" required maxLength={150} />
@@ -205,13 +240,19 @@ export function Account({ user, signIn, logOut, close }) {
             name="password"
             autoComplete={register ? 'new-password' : 'current-password'}
             required
-            minLength={8}
+            minLength={hosted && register ? 12 : 8}
           />
         </label>
         {register && (
           <label>
             Confirm password
-            <input type="password" name="password2" autoComplete="new-password" required minLength={8} />
+            <input
+              type="password"
+              name="password2"
+              autoComplete="new-password"
+              required
+              minLength={hosted && register ? 12 : 8}
+            />
           </label>
         )}
         {error && (
@@ -224,16 +265,22 @@ export function Account({ user, signIn, logOut, close }) {
           {register ? 'Create account' : 'Sign in'}
         </button>
       </form>
-      <button
-        className="text-btn"
-        disabled={busy}
-        onClick={() => {
-          toggle(!register)
-          fail('')
-        }}
-      >
-        {register ? 'Already registered? Sign in' : 'New here? Create account'}
-      </button>
+      {(!hosted || setup) && (
+        <button
+          className="text-btn"
+          disabled={busy}
+          onClick={() => {
+            toggle(!register)
+            fail('')
+          }}
+        >
+          {register
+            ? 'Already registered? Sign in'
+            : hosted
+              ? 'Set up owner access'
+              : 'New here? Create account'}
+        </button>
+      )}
     </Modal>
   )
 }
