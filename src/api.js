@@ -6,6 +6,10 @@ if (import.meta.env.PROD && !base.startsWith('https://') && base !== '/api') {
   throw new Error('Set VITE_API_URL to your HTTPS backend.')
 }
 
+let archive = false
+export function setArchive(enabled) {
+  archive = enabled
+}
 let session = null
 let renewing
 export function setSession(next) {
@@ -17,6 +21,11 @@ async function refresh(old) {
   if (session === old) session = next
 }
 export async function request(path, { body, method, auth, signal } = {}, retry = true) {
+  if (archive) {
+    path = path
+      .replace(/^\/stocks\/(history|compare|backtest|accuracy)\//, '/research/$1/')
+      .replace(/^\/predict\//, '/research/predict/')
+  }
   const current = session
   auth ??=
     Boolean(current) && !path.startsWith('/auth/') && !path.startsWith('/token/') && path !== '/health/'
@@ -29,6 +38,7 @@ export async function request(path, { body, method, auth, signal } = {}, retry =
       method: method || (body ? 'POST' : 'GET'),
       headers,
       body: JSON.stringify(body),
+      keepalive: path === '/auth/logout/',
       signal: signal || AbortSignal.timeout(105000),
     })
   } catch (err) {

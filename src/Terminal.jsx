@@ -16,15 +16,25 @@ import {
 import { dateLabel, money, percent, request, symbolURL, volumeLabel } from './api'
 import { StarButton, Waiting, Move, Status } from './shared'
 import { PriceChart } from './PriceChart'
-import { Forecast } from './Forecast'
+
 import { Modal } from './Controls'
 
-function ChartPanel({ item, quote }) {
+function ChartPanel({ item, quote, userId }) {
   const [exportError, reportExportError] = useState('')
   async function exportHistory() {
     reportExportError('')
     try {
-      const blob = await request('/stocks/csv/' + symbolURL(item.symbol) + '/')
+      const blob = item.historical
+        ? new Blob(
+            [
+              [
+                'Date,Open,High,Low,Close,Volume',
+                ...item.bars.map((b) => [b.day, b.open, b.high, b.low, b.close, b.volume].join(',')),
+              ].join('\n'),
+            ],
+            { type: 'text/csv' },
+          )
+        : await request('/stocks/csv/' + symbolURL(item.symbol) + '/')
       const link = document.createElement('a')
       link.href = URL.createObjectURL(blob)
       link.download = item.symbol + '-daily.csv'
@@ -42,7 +52,7 @@ function ChartPanel({ item, quote }) {
   const [draw, pen] = useState(false)
   const [session, update] = useState(null)
   const [revision, retry] = useState(0)
-  const storage = 'nivra-lines-' + item.symbol
+  const storage = 'nivra-lines-' + (userId || 'guest') + '-' + item.symbol
   const [levels, save] = useState(() => JSON.parse(localStorage.getItem(storage) || '[]'))
   const intra = period === 1
   const current = session?.minutes === minutes ? session : null
@@ -106,11 +116,13 @@ function ChartPanel({ item, quote }) {
             ['3M', 63],
             ['6M', 126],
             ['1Y', 252],
-          ].map(([title, n]) => (
-            <button key={title} aria-pressed={n === period} onClick={() => range(n)}>
-              {title}
-            </button>
-          ))}
+          ]
+            .filter(([, n]) => !item.historical || n !== 1)
+            .map(([title, n]) => (
+              <button key={title} aria-pressed={n === period} onClick={() => range(n)}>
+                {title}
+              </button>
+            ))}
         </div>
         <div className="inline">
           <button
@@ -250,8 +262,7 @@ function ChartPanel({ item, quote }) {
   )
 }
 
-export function Terminal({ market, symbol, watch, search, guide, alert, go }) {
-  const [horizon, setHorizon] = useState(5)
+export function Terminal({ market, symbol, watch, search, alert, go }) {
   const data = market.items[symbol],
     q = market.quotes[symbol]
   const error = market.errors[symbol]
@@ -283,6 +294,9 @@ export function Terminal({ market, symbol, watch, search, guide, alert, go }) {
           <small>{data?.name}</small>
         </div>
         <div className="inline">
+          <button className="outline" onClick={() => go('forecasts')}>
+            ML forecast
+          </button>
           <button className="outline" onClick={() => go('compare')}>
             <GitCompareArrows size={16} />
             Compare
@@ -327,9 +341,8 @@ export function Terminal({ market, symbol, watch, search, guide, alert, go }) {
                 'The latest feed is unavailable. Check the source and timestamp.'}
             </p>
           )}
-          <div className="panels">
-            <ChartPanel key={symbol} item={data} quote={q} />
-            <Forecast item={data} horizon={horizon} setHorizon={setHorizon} guide={guide} />
+          <div>
+            <ChartPanel key={symbol} userId={watch.user?.id} item={data} quote={q} />
           </div>
           <div className="panels lower">
             <div className="panel pad">

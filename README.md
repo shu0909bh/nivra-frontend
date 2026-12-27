@@ -2,11 +2,15 @@
 
 A responsive React dashboard for NSE stocks. Explore interactive candlestick charts in rupees, compare four companies, review machine learning price forecasts against a baseline, and test strategies with historical data.
 
-## Public CSV analysis
+## Member access
 
-On [stockorc.in](https://stockorc.in) import one stock per CSV. Date and Close are required, Open enables the strategy test, and adding High and Low enables candlesticks. Volume is optional. Use rupees and completed trading sessions. The browser fits a ridge regression on up to 500 rows and evaluates 60 historical predictions for each selected horizon. A forecast needs at least 200 daily prices. Files are processed in memory and never uploaded to the server.
+On [stockorc.in](https://stockorc.in) choose Get started to create a member account. Use a username or email to sign in. Production member routes read a dated [historical research basket](https://github.com/shu0909bh/nivra-backend/tree/main/stocks/archive) of 46 equities through 31 August 2026. Prices, movers, validation and threshold checks reflect the archive. The model tests 60 historical outcomes for each selected horizon. ML estimates are for research, with no orders or live performance claims.
 
-The Upstox terminal uses the owner's private credentials on the backend. A single owner can enrol with the initial setup code in Render. All broker requests require owner authentication in the hosted version.
+The owner signs in through the same form and can manage public member access in Admin panel. Only the provisioned owner can reach the private broker data. Broker tokens stay on the backend.
+
+## Optional CSV analysis
+
+Select Import CSV inside the workspace. Date and Close are required, Open enables strategy testing, and High and Low complete the candlestick data. Use rupees and completed trading sessions. Files are processed in browser memory.
 
 ## Run with Django and PostgreSQL
 
@@ -27,6 +31,6 @@ API credentials stay in the backend. In development VITE_API_URL defaults to /ap
 
 Run `npm ci`, `npm run lint` and `npm run build` here for standalone frontend checks. The production output goes to dist. Production uses the Render API origin listed in src/api.js and the content security policy in netlify.toml. Update both if changing the private service.
 
-The Home, Markets, Terminal, Compare, Backtest and Watchlist routes use hash navigation. Ctrl+K or / opens search. Esc closes panels. The hero supports pausing and system reduced motion. Guest favourites and horizontal chart marks live in browser storage. Signed-in watchlists and alerts use the API. JWTs remain in tab memory.
+Dashboard, Markets, Top movers, Charts, ML forecasts, Accuracy, Compare, Backtest, Watchlist, Price alerts, Import CSV and Admin panel have separate hash routes. Ctrl+K or / opens search. Esc closes panels. The hero supports pausing and system reduced motion. Guest favourites and horizontal chart marks live in browser storage. Signed-in watchlists and alerts use the API. JWTs remain in tab memory.
 
 The gold mark is in public/nivra.png with a WebP version at public/mark.webp. The mountain background is public/summit.webp. DM Sans, Instrument Serif and JetBrains Mono ship through Fontsource packages.

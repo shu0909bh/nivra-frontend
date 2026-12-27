@@ -23,11 +23,18 @@ export function Move({ value, arrow = false }) {
 
 export function Status({ quote }) {
   if (!quote) return null
-  const labels = { live: 'Live', delayed: 'Delayed', close: 'Daily close', cached: 'Cached' }
+  const labels = {
+    archive: 'Historical close',
+    live: 'Live',
+    delayed: 'Delayed',
+    close: 'Daily close',
+    cached: 'Cached',
+  }
   return (
     <span className={'feed ' + quote.state}>
       <i />
-      {labels[quote.state]} · {quote.source} · {dateLabel(quote.as_of)}
+      {labels[quote.state]} · {quote.state === 'archive' ? '' : quote.source + ' · '}
+      {dateLabel(quote.as_of)}
       {quote.timestamp
         ? ' · ' +
           new Date(quote.timestamp).toLocaleTimeString('en-IN', {

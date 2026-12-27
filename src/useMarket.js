@@ -19,12 +19,12 @@ function getSeries(symbol, force) {
     )
   return pending.get(symbol)
 }
-export function useMarket(symbol, pageSymbols) {
+export function useMarket(symbol, pageSymbols, enabled = true) {
   const [items, save] = useState({})
   const [quotes, setQuotes] = useState({})
   const [errors, setErrors] = useState({})
   const [revision, reload] = useState(0)
-  const keys = [...new Set([symbol, ...pageSymbols])].sort().join(',')
+  const keys = enabled ? [...new Set([symbol, ...pageSymbols])].join(',') : ''
   const poll = keys.split(',').some((name) => items[name]?.poll)
   const [notice, setNotice] = useState(null)
   // Expire old live badges even when the next request is slow or the tab was hidden.
@@ -50,6 +50,7 @@ export function useMarket(symbol, pageSymbols) {
     }
   }, [poll])
   useEffect(() => {
+    if (!keys) return
     let active = true
     const names = keys.split(',')
     const update = async (name, force) => {
@@ -63,8 +64,20 @@ export function useMarket(symbol, pageSymbols) {
         if (active) setErrors((prev) => ({ ...prev, [name]: err.message }))
       }
     }
-    const refresh = (force = false) => {
-      if (!document.hidden) names.forEach((name) => update(name, force === true))
+    let refreshing = false
+    const refresh = async (force = false) => {
+      if (document.hidden || refreshing) return
+      refreshing = true
+      // Keep server capacity for other users and prioritize the selected symbol.
+      const queue = [...names]
+      async function loadNext() {
+        while (active && queue.length) await update(queue.shift(), force === true)
+      }
+      try {
+        await Promise.all([loadNext(), loadNext()])
+      } finally {
+        refreshing = false
+      }
     }
     refresh()
     const timer = setInterval(() => refresh(true), 300000)

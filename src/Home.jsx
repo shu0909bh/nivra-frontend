@@ -72,21 +72,14 @@ export function Home({ stocks, market, pick, go, search, guide, visitor = false,
         y = e.clientY - r.y
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
-        root.style.setProperty('--px', x + 'px')
-        root.style.setProperty('--py', y + 'px')
         root.style.setProperty('--drift', (x / r.width - 0.5) * -14 + 'px')
         root.style.setProperty('--rise', (y / r.height - 0.5) * -10 + 'px')
-        root.classList.toggle('pointing', x > r.width * 0.52 && !e.target.closest('button,a'))
       })
     }
-    const leave = () => root.classList.remove('pointing')
     root.addEventListener('pointermove', move)
-    root.addEventListener('pointerleave', leave)
     return () => {
       cancelAnimationFrame(raf)
       root.removeEventListener('pointermove', move)
-      root.removeEventListener('pointerleave', leave)
-      leave()
     }
   }, [paused])
   return (
@@ -94,9 +87,6 @@ export function Home({ stocks, market, pick, go, search, guide, visitor = false,
       <section className="hero" ref={stage}>
         <div className="landscape" />
         <div className="sweep" />
-        <div className="cursor-halo" aria-hidden="true">
-          <i />
-        </div>
         <div className="wrap hero-inner">
           <div className="hero-copy">
             <div className="eyebrow">
@@ -109,16 +99,16 @@ export function Home({ stocks, market, pick, go, search, guide, visitor = false,
             </h1>
             <p>
               {visitor
-                ? 'Turn your stock history into interactive charts, machine learning forecasts and strategy backtests.'
+                ? 'Explore Indian equities, test a strategy and see how machine learning forecasts compare with actual closing prices.'
                 : 'Read the charts, compare companies and test machine learning forecasts against real market history.'}
             </p>
             <div className="actions">
-              <button className="primary" onClick={() => go('terminal')}>
-                {visitor ? 'Analyse CSV' : 'Open terminal'} <ArrowUpRight size={19} />
+              <button className="primary" onClick={() => go(visitor ? 'signup' : 'terminal')}>
+                {visitor ? 'Get started' : 'Open terminal'} <ArrowUpRight size={19} />
               </button>
               {visitor ? (
-                <button className="glass-button" onClick={guide}>
-                  <ChartSpline size={18} /> How it works
+                <button className="glass-button" onClick={search}>
+                  <Search size={18} /> Find a stock
                 </button>
               ) : (
                 <button className="glass-button" onClick={search}>
@@ -229,14 +219,14 @@ export function Home({ stocks, market, pick, go, search, guide, visitor = false,
                 [
                   ChartCandlestick,
                   'Read the chart',
-                  'Import daily prices in rupees. Inspect each close or add OHLC columns for candlesticks.',
+                  'Explore full-screen candlesticks, moving averages and price levels in rupees.',
                   'terminal',
                 ],
                 [
                   ChartSpline,
                   'Evaluate a forecast',
                   'Estimate the next 1, 5 or 20 sessions. Compare the error with an unchanged closing price.',
-                  'guide',
+                  'forecasts',
                 ],
                 [
                   FlaskConical,
@@ -277,14 +267,14 @@ export function Home({ stocks, market, pick, go, search, guide, visitor = false,
           {(visitor
             ? [
                 [
-                  'Which columns do I need?',
-                  'Use Date and Close for one stock in INR. For candlesticks include Open, High and Low. A strategy test also requires Open. Use one completed session per row.',
+                  'Where do the prices come from?',
+                  'The public collection contains historical daily prices through 31 August 2026. Forecasts start at that historical close. Members can also analyse a recent file privately.',
                 ],
                 faqs[1],
                 faqs[2],
                 [
-                  'Where does my file go?',
-                  'Analysis runs in this browser. The CSV and the results stay in this tab until you clear the file, refresh or leave.',
+                  'What do I need to join?',
+                  'Choose Get started and set a username, email and password. No broker account or file is required. Personal watchlists and alerts are saved to your account.',
                 ],
               ]
             : faqs

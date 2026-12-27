@@ -394,37 +394,6 @@ nav button[aria-current='page']:after {
   background: radial-gradient(ellipse at 79% 45%, #ffac3b18, transparent 36%);
   animation: illuminate 8s infinite alternate ease-in-out;
 }
-.cursor-halo {
-  position: absolute;
-  top: var(--py, 0);
-  left: var(--px, 0);
-  z-index: 0;
-  opacity: 0;
-  transition: opacity 0.3s;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  width: 80px;
-  height: 80px;
-  border: 1px solid #ffdfad99;
-  border-radius: 50%;
-  box-shadow: 0 0 100px 30px #ffd69c25;
-  display: grid;
-  place-items: center;
-}
-.pointing .cursor-halo {
-  opacity: 1;
-}
-.cursor-halo:before,
-.cursor-halo:after {
-  content: '';
-  position: absolute;
-  height: 1px;
-  background: #fff2cbad;
-  width: 110px;
-}
-.cursor-halo:after {
-  transform: rotate(90deg);
-}
 .hero-inner {
   display: flex;
   flex-direction: column;
@@ -2165,7 +2134,6 @@ dialog::backdrop {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .cursor-halo,
   .animation-switch {
     display: none;
   }

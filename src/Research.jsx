@@ -1,37 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Plus, X, Play, SlidersHorizontal, ArrowUpRight, Search, ArrowDownUp, RefreshCw } from 'lucide-react'
 import { StudyChart, Move, Spark, StarButton, Waiting } from './shared'
-import { dateLabel, money, percent, request, symbolURL, volumeLabel } from './api'
+import { dateLabel, money, percent, symbolURL, volumeLabel } from './api'
 
-function useResult(url) {
-  const [result, set] = useState({})
-  const [rev, again] = useState(0)
-  useEffect(() => {
-    if (!url) return
-    let alive = true
-    const timer = setTimeout(() => {
-      request(url)
-        .then((value) => {
-          if (alive) set({ url, value })
-        })
-        .catch((e) => {
-          if (alive) set({ url, error: e.message })
-        })
-    }, 100)
-    return () => {
-      alive = false
-      clearTimeout(timer)
-    }
-  }, [url, rev])
-  return {
-    ...(result.url === url ? result : {}),
-    retry: () => {
-      set({})
-      again((v) => v + 1)
-    },
-  }
-}
-
+import { useResult } from './useResult'
 export function Comparison({ symbols, update, find }) {
   const [period, change] = useState(63)
   const url =
@@ -237,7 +209,7 @@ export function Backtest({ symbol, search }) {
   )
 }
 
-export function Markets({ stocks, market, pick, watch, saved, search }) {
+export function Markets({ stocks, market, pick, watch, saved, search, archive }) {
   const [filter, choose] = useState('All')
   const [order, sort] = useState('name')
   const { items, quotes, errors } = market
@@ -269,7 +241,9 @@ export function Markets({ stocks, market, pick, watch, saved, search }) {
         {saved
           ? 'Stars save equities ' +
             (watch.user ? 'to your account.' : 'in this browser. Sign in for an account watchlist.')
-          : 'Filter a selected basket of NSE stocks. Search the full directory to open any other instrument.'}
+          : archive
+            ? 'Explore the historical basket. Sort by price, returns or volume, or select a company to open its chart.'
+            : 'Filter a selected basket of NSE stocks. Search the full directory to open any other instrument.'}
       </p>
       {stocks.length > 0 && (
         <div className="inline breadth">

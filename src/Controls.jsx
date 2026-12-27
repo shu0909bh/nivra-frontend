@@ -2,13 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Search, X, LoaderCircle, CircleUserRound, LogOut } from 'lucide-react'
 import { request, setSession } from './api'
 
-export function StockSearch({ select }) {
+export function StockSearch({ select, rows: archive }) {
   const [query, change] = useState('')
   const [data, setData] = useState({})
   const [active, setActive] = useState(-1)
   const input = useRef(null)
   const q = query.trim()
-  const rows = data.q === q ? data.rows : null
+  const rows = archive
+    ? archive
+        .filter((r) => (r.symbol + ' ' + r.name).toLowerCase().includes(q.toLowerCase()))
+        .sort(
+          (a, b) =>
+            Number(b.symbol.startsWith(q.toUpperCase())) - Number(a.symbol.startsWith(q.toUpperCase())),
+        )
+        .slice(0, 12)
+    : data.q === q
+      ? data.rows
+      : null
   useEffect(() => {
     function shortcut(e) {
       if (
@@ -24,7 +34,7 @@ export function StockSearch({ select }) {
     return () => document.removeEventListener('keydown', shortcut)
   }, [])
   useEffect(() => {
-    if (!q) return
+    if (!q || archive) return
     const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
@@ -40,7 +50,7 @@ export function StockSearch({ select }) {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [q])
+  }, [q, archive])
   function choose(symbol) {
     select(symbol)
     change('')
@@ -158,10 +168,11 @@ export function Account({
   close,
   hosted = false,
   setup = false,
+  start = false,
   checking = false,
   offline = false,
 }) {
-  const [register, toggle] = useState(false)
+  const [register, toggle] = useState(start || setup)
   const [busy, loading] = useState(false)
   const [error, fail] = useState('')
   const [codeError, setCodeError] = useState('')
@@ -179,30 +190,43 @@ export function Account({
     const body = Object.fromEntries(new FormData(e.currentTarget))
     fail('')
     setCodeError('')
-    if (hosted && register) {
+    if (hosted && register && setup) {
       const code = setupValue(body.setup_code)
-      if (!code || /^NIVRA_SETUP_CODE$/i.test(code) || /^[*•●·]+$/.test(code) ||
-          /^[A-Z_][A-Z0-9_]*=.+/.test(code) || code === body.password) {
-        rejectCode('Copy the value beside NIVRA_SETUP_CODE in Render. Keep it separate from your new password.')
+      if (
+        !code ||
+        /^NIVRA_SETUP_CODE$/i.test(code) ||
+        /^[*•●·]+$/.test(code) ||
+        /^[A-Z_][A-Z0-9_]*=.+/.test(code) ||
+        code === body.password
+      ) {
+        rejectCode(
+          'Copy the value beside NIVRA_SETUP_CODE in Render. Keep it separate from your new password.',
+        )
         return
       }
       body.setup_code = code
     }
     loading(true)
     try {
-      const data = await request('/auth/' + (register ? 'register' : 'login') + '/', { body })
+      const action = register ? (setup || !hosted ? 'register' : 'signup') : 'login'
+      if (register && body.password !== body.password2) throw new Error('Passwords do not match.')
+      const data = await request('/auth/' + action + '/', { body })
       setSession({ access: data.access, refresh: data.refresh })
       signIn(data.user || (await request('/auth/me/', { auth: true })))
       close()
     } catch (err) {
-      if (hosted && register && err.status === 403) {
+      if (hosted && register && setup && err.status === 403) {
         const status = await request('/health/').catch(() => null)
         if (status?.owner_setup === false) {
           setClosed(true)
           toggle(false)
-          fail('Owner setup is closed. If you already created the account, sign in with your username and password.')
+          fail(
+            'Owner setup is closed. If you already created the account, sign in with your username and password.',
+          )
         } else {
-          rejectCode('Code did not match. Copy the current NIVRA_SETUP_CODE value from Render again. Your other entries are still here.')
+          rejectCode(
+            'Code did not match. Copy the current NIVRA_SETUP_CODE value from Render again. Your other entries are still here.',
+          )
         }
       } else {
         fail(err.message)
@@ -231,30 +255,19 @@ export function Account({
       </Modal>
     )
   return (
-    <Modal
-      title={
-        hosted
-          ? register
-            ? 'Set up owner access'
-            : 'Owner sign in'
-          : register
-            ? 'Create your account'
-            : 'Sign in'
-      }
-      close={close}
-    >
+    <Modal title={register ? (setup ? 'Set up owner access' : 'Create your account') : 'Sign in'}>
       <p>
-        {hosted
-          ? register
-            ? 'In Render, open stock-backend-3 → Environment. Copy the value next to NIVRA_SETUP_CODE.'
-            : 'Private access to your market dashboard. Anyone can analyse a CSV without signing in.'
-          : 'Save a personal watchlist across devices.'}{' '}
+        {register
+          ? setup
+            ? 'Use the private one-time setup code from Render.'
+            : 'Save a watchlist, test strategies and explore historical stock prices. Choose a password of at least 12 characters.'
+          : 'Use your username or email to open your dashboard.'}{' '}
         Reloading signs you out.
       </p>
       {checking && <small role="status">Connecting to the private server…</small>}
       {offline && <p role="alert">Server unavailable. Reopen this window to retry.</p>}
       <form key={register ? 'register' : 'login'} onSubmit={submit}>
-        {hosted && register && (
+        {hosted && register && setup && (
           <div className="owner-code">
             <label>
               Owner setup code
@@ -277,12 +290,14 @@ export function Account({
               />
             </label>
             {codeError && (
-              <p role="alert" id="setup-error" className="negative">{codeError}</p>
+              <p role="alert" id="setup-error" className="negative">
+                {codeError}
+              </p>
             )}
           </div>
         )}
         <label>
-          Username
+          {register ? 'Username' : 'Username or email'}
           <input autoComplete="username" name="username" required maxLength={150} />
         </label>
         {register && (
@@ -323,7 +338,7 @@ export function Account({
           {register ? 'Create account' : 'Sign in'}
         </button>
       </form>
-      {(!hosted || (setup && !closed)) && (
+      {(!setup || !closed) && (
         <button
           className="text-btn"
           disabled={busy}
@@ -335,7 +350,7 @@ export function Account({
         >
           {register
             ? 'Already registered? Sign in'
-            : hosted
+            : setup
               ? 'Set up owner access'
               : 'New here? Create account'}
         </button>
