@@ -24,6 +24,7 @@
   --muted: #a7abb2;
   --quiet: #959ba4;
   --edge: #2a2c31;
+  --field-border: #717783;
   --bg: #0a0b0e;
   --panel: #121317;
   --inner: #1b1c21;
@@ -1303,7 +1304,15 @@ label {
   display: grid;
   gap: 7px;
   font-size: 14px;
-  color: #c9cbd1;
+  font-weight: 550;
+  color: var(--ink);
+}
+label :is(input, select) {
+  font-weight: 400;
+  border-color: var(--field-border);
+}
+form ::selection {
+  color: var(--ink);
 }
 form {
   display: grid;

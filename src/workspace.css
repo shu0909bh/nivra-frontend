@@ -664,6 +664,7 @@
   --muted: #525968;
   --quiet: #59616d;
   --edge: #dedfdc;
+  --field-border: #828895;
   --bg: #f6f6f4;
   --panel: #fff;
   --inner: #f1f0eb;
@@ -694,11 +695,14 @@
 [data-theme='light'] .welcome .over nav button {
   color: #eee;
 }
-[data-theme='light']
-  :is(input, select, .results, .search, .panel.full, .chart-tip, .horizons, .tabs, .side-tools, .toast) {
+[data-theme='light'] :is(input, select),
+[data-theme='light'] :is(.results, .search, .panel.full, .chart-tip, .horizons, .tabs, .side-tools, .toast) {
   background: var(--panel);
   border-color: #d8d7d2;
   color: var(--ink);
+}
+[data-theme='light'] label :is(input, select) {
+  border-color: var(--field-border);
 }
 [data-theme='light']
   :is(
