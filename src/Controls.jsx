@@ -145,6 +145,12 @@ export function Modal({ title, children, close }) {
   )
 }
 
+function setupValue(raw) {
+  const value = raw.trim().replace(/^NIVRA_SETUP_CODE\s*=\s*/, '')
+  const wrapped = value.match(/^(["'])(.*)\1$/)
+  return wrapped ? wrapped[2].trim() : value
+}
+
 export function Account({
   user,
   signIn,
@@ -158,10 +164,30 @@ export function Account({
   const [register, toggle] = useState(false)
   const [busy, loading] = useState(false)
   const [error, fail] = useState('')
+  const [codeError, setCodeError] = useState('')
+  const [closed, setClosed] = useState(false)
+  const codeInput = useRef(null)
+  function rejectCode(message) {
+    fail('')
+    setCodeError(message)
+    codeInput.current?.focus()
+    codeInput.current?.select()
+  }
   async function submit(e) {
     e.preventDefault()
+    if (busy) return
     const body = Object.fromEntries(new FormData(e.currentTarget))
     fail('')
+    setCodeError('')
+    if (hosted && register) {
+      const code = setupValue(body.setup_code)
+      if (!code || /^NIVRA_SETUP_CODE$/i.test(code) || /^[*•●·]+$/.test(code) ||
+          /^[A-Z_][A-Z0-9_]*=.+/.test(code) || code === body.password) {
+        rejectCode('Copy the value beside NIVRA_SETUP_CODE in Render. Keep it separate from your new password.')
+        return
+      }
+      body.setup_code = code
+    }
     loading(true)
     try {
       const data = await request('/auth/' + (register ? 'register' : 'login') + '/', { body })
@@ -169,7 +195,18 @@ export function Account({
       signIn(data.user || (await request('/auth/me/', { auth: true })))
       close()
     } catch (err) {
-      fail(err.message)
+      if (hosted && register && err.status === 403) {
+        const status = await request('/health/').catch(() => null)
+        if (status?.owner_setup === false) {
+          setClosed(true)
+          toggle(false)
+          fail('Owner setup is closed. If you already created the account, sign in with your username and password.')
+        } else {
+          rejectCode('Code did not match. Copy the current NIVRA_SETUP_CODE value from Render again. Your other entries are still here.')
+        }
+      } else {
+        fail(err.message)
+      }
     } finally {
       loading(false)
     }
@@ -209,19 +246,40 @@ export function Account({
       <p>
         {hosted
           ? register
-            ? 'Use the one-time NIVRA_SETUP_CODE from your private Render environment. Create a password of at least 12 characters.'
+            ? 'In Render, open stock-backend-3 → Environment. Copy the value next to NIVRA_SETUP_CODE.'
             : 'Private access to your market dashboard. Anyone can analyse a CSV without signing in.'
           : 'Save a personal watchlist across devices.'}{' '}
         Reloading signs you out.
       </p>
       {checking && <small role="status">Connecting to the private server…</small>}
       {offline && <p role="alert">Server unavailable. Reopen this window to retry.</p>}
-      <form onSubmit={submit}>
+      <form key={register ? 'register' : 'login'} onSubmit={submit}>
         {hosted && register && (
-          <label>
-            Owner setup code
-            <input name="setup_code" type="password" autoComplete="off" required />
-          </label>
+          <div className="owner-code">
+            <label>
+              Owner setup code
+              <input
+                ref={codeInput}
+                name="setup_code"
+                type="password"
+                autoComplete="one-time-code"
+                placeholder="Paste the value from Render"
+                required
+                aria-invalid={Boolean(codeError)}
+                aria-describedby={codeError ? 'setup-error' : undefined}
+                onChange={() => setCodeError('')}
+                onPaste={(e) => {
+                  if (/[\r\n]/.test(e.clipboardData.getData('text').trim())) {
+                    e.preventDefault()
+                    rejectCode('Paste only the single line for NIVRA_SETUP_CODE.')
+                  }
+                }}
+              />
+            </label>
+            {codeError && (
+              <p role="alert" id="setup-error" className="negative">{codeError}</p>
+            )}
+          </div>
         )}
         <label>
           Username
@@ -234,7 +292,7 @@ export function Account({
           </label>
         )}
         <label>
-          Password
+          {hosted && register ? 'New password (12+ characters)' : 'Password'}
           <input
             type="password"
             name="password"
@@ -265,13 +323,14 @@ export function Account({
           {register ? 'Create account' : 'Sign in'}
         </button>
       </form>
-      {(!hosted || setup) && (
+      {(!hosted || (setup && !closed)) && (
         <button
           className="text-btn"
           disabled={busy}
           onClick={() => {
             toggle(!register)
             fail('')
+            setCodeError('')
           }}
         >
           {register

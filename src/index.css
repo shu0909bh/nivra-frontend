@@ -1374,6 +1374,14 @@ dialog::backdrop {
 .dialog-body p.negative {
   color: var(--down);
 }
+.owner-code input[aria-invalid='true'] {
+  border-color: var(--down);
+}
+.owner-code p.negative {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 8px 0 0;
+}
 .dialog-body h3 {
   margin: 25px 0 0;
 }

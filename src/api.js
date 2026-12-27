@@ -52,12 +52,14 @@ export async function request(path, { body, method, auth, signal } = {}, retry =
   const data = await res.json().catch(() => null)
   if (!res.ok || !data) {
     const first = data && Object.values(data)[0]
-    throw new Error(
+    const error = new Error(
       data?.detail ||
         data?.error ||
         (Array.isArray(first) && first[0]) ||
         'Service unavailable. Check the API and retry.',
     )
+    error.status = res.status
+    throw error
   }
   return data
 }
